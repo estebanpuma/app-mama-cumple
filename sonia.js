@@ -17,7 +17,13 @@
     "Estamos preparando una sorpresa por ser la que nunca se olvida de nadie.",
     "Estamos preparando una sorpresa por todas las veces que nos esperó despierta.",
     "Estamos preparando una sorpresa por ese abrazo que lo arregla todo.",
-    "Estamos preparando una sorpresa por tu risa, que se escucha desde lejos."
+    "Estamos preparando una sorpresa por tu risa, que se escucha desde lejos.",
+    "Estamos preparando una sorpresa por tu cumpleaños.",
+    "Feliz cumpleaños, mamá. Lo mejor llega esta noche.",
+    "Algo especial llega para ti hoy.",
+    "Hoy es tu día, y alguien está guardando un secreto.",
+    "Tu familia te está preparando algo por tu cumpleaños. Paciencia…",
+    "Un regalo de cumpleaños se está armando con mucho cariño."
   ];
   function siguienteFrase() {
     const K = "cumple_frases_cola", KU = "cumple_frase_ultima";
