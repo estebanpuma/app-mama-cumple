@@ -13,6 +13,32 @@
   let primerNombre = "";
   let foto = null; // { blob, tipo, ext, url }
 
+
+  /* ---------- borrador: lo escrito no se pierde si el celular recarga la página ---------- */
+  const CLAVE = "borrador-" + slug;
+  function guardarBorrador() {
+    try { localStorage.setItem(CLAVE, JSON.stringify({ nombre: $("nombre").value, mensaje: $("mensaje").value })); } catch (e) {}
+  }
+  function guardarFoto() {
+    if (!foto) { try { localStorage.removeItem(CLAVE + "-foto"); } catch (e) {} return; }
+    const fr = new FileReader();
+    fr.onload = () => { try { localStorage.setItem(CLAVE + "-foto", JSON.stringify({ d: fr.result, tipo: foto.tipo, ext: foto.ext })); } catch (e) {} };
+    fr.readAsDataURL(foto.blob);
+  }
+  async function recuperarBorrador() {
+    try {
+      const b = JSON.parse(localStorage.getItem(CLAVE) || "null");
+      if (b) { if (b.nombre) $("nombre").value = b.nombre; if (b.mensaje) { $("mensaje").value = b.mensaje; $("cuenta-car").textContent = b.mensaje.length; } }
+      const f = JSON.parse(localStorage.getItem(CLAVE + "-foto") || "null");
+      if (f && f.d) {
+        const blob = await (await fetch(f.d)).blob();
+        foto = { blob, tipo: f.tipo, ext: f.ext, url: URL.createObjectURL(blob) };
+        $("mini-img").src = foto.url; $("mini").hidden = false; $("btn-foto").textContent = "Cambiar la foto";
+      }
+    } catch (e) { console.warn("No se pudo recuperar el borrador", e); }
+  }
+  function borrarBorrador() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE + "-foto"); } catch (e) {} }
+
   async function iniciar() {
     if (!slug) { ver("v-perdido"); return; }
     try {
@@ -22,9 +48,10 @@
         $("perdido-texto").textContent = "Este enlace no lo reconocemos.";
         ver("v-perdido"); return;
       }
-      if (data.usado) { ver("v-usado"); return; }
+      if (data.usado) { borrarBorrador(); ver("v-usado"); return; }
       primerNombre = data.nombre || "";
       $("hola").textContent = "Hola " + primerNombre;
+      await recuperarBorrador();
       ver("v-form");
     } catch (e) {
       console.error("info_enlace falló", e);
@@ -34,15 +61,15 @@
   }
 
   /* ---------- contador ---------- */
-  $("mensaje").addEventListener("input", () => { $("cuenta-car").textContent = $("mensaje").value.length; aviso("aviso-mensaje", ""); });
-  $("nombre").addEventListener("input", () => aviso("aviso-nombre", ""));
+  $("mensaje").addEventListener("input", () => { $("cuenta-car").textContent = $("mensaje").value.length; aviso("aviso-mensaje", ""); guardarBorrador(); });
+  $("nombre").addEventListener("input", () => { aviso("aviso-nombre", ""); guardarBorrador(); });
 
   /* ---------- foto ---------- */
   $("btn-foto").addEventListener("click", () => $("foto").click());
   $("quitar-foto").addEventListener("click", () => { limpiarFoto(); });
   function limpiarFoto() {
     if (foto && foto.url) URL.revokeObjectURL(foto.url);
-    foto = null; $("foto").value = ""; $("mini").hidden = true; $("btn-foto").textContent = "Elegir una foto";
+    foto = null; guardarFoto(); $("foto").value = ""; $("mini").hidden = true; $("btn-foto").textContent = "Elegir una foto";
   }
 
   async function decodificar(file) {
@@ -99,6 +126,7 @@
       foto = r; foto.url = URL.createObjectURL(r.blob);
       $("mini-img").src = foto.url; $("mini").hidden = false;
       $("btn-foto").textContent = "Cambiar la foto";
+      guardarFoto();
       console.info("Foto lista:", r.tipo, r.w + "x" + r.h, Math.round(r.blob.size / 1024) + " KB");
     } catch (e) {
       console.error("No se pudo preparar la foto", e);
@@ -157,10 +185,10 @@
         p_slug: slug, p_nombre: nombre, p_mensaje: msj, p_foto_url: fotoUrl
       });
       if (error) throw error;
-      if (data && data.ok) { ver("v-listo"); return; }
+      if (data && data.ok) { borrarBorrador(); ver("v-listo"); return; }
       const motivo = data && data.motivo;
       console.warn("enviar_mensaje rechazó:", motivo);
-      if (motivo === "ya_enviado") { ver("v-usado"); return; }
+      if (motivo === "ya_enviado") { borrarBorrador(); ver("v-usado"); return; }
       if (motivo === "enlace_invalido") { $("perdido-texto").textContent = "Este enlace no lo reconocemos."; ver("v-perdido"); return; }
       if (motivo === "nombre_no_coincide") { ver("v-form"); aviso("aviso-nombre", "El nombre no coincide con tu enlace."); $("nombre").focus(); }
       else if (motivo === "mensaje_vacio") { ver("v-form"); aviso("aviso-mensaje", "Escríbele algo a Sonia."); }
