@@ -223,7 +223,7 @@
         const d = document.createElement("article"); d.className = "historia";
         if (it.intro) {
           d.classList.add("intro");
-          d.innerHTML = `<h2 class="feliz">Feliz cumpleaños,<br>${U.esc(C.CUMPLEANERA)}</h2>
+          d.innerHTML = `<div class="portada-foto"><img src="/portada.webp" alt="Sonia soplando la vela de su pastelito" onerror="this.parentNode.remove()"></div><h2 class="feliz">Feliz cumpleaños,<br>${U.esc(C.CUMPLEANERA)}</h2>
             <p class="sub">Tu familia te escribió esto.</p>${document.querySelector(".rama").outerHTML}`;
         } else {
           const m = it.m, largo = (m.mensaje || "").length > 260;
