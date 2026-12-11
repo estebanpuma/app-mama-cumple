@@ -1,4 +1,141 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feliz cumpleaños, mamá</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fff7f2;color:#3a2a25;text-align:center;padding:24px}h1{font-size:2rem;margin:0 0 8px}p{margin:0;opacity:.75}</style></head>
-<body><main><h1>Feliz cumpleaños, mamá</h1><p>Algo bonito se está preparando…</p></main></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Sonia</title>
+<meta name="description" content="Una sorpresa para Sonia, de toda su familia.">
+<meta property="og:title" content="Una sorpresa para Sonia">
+<meta property="og:description" content="Tu familia te está preparando algo. Ábrelo hoy a las 8 de la noche.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://app.estebanpuma.com/">
+<meta name="theme-color" content="#F6EFE3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main id="espera" class="pantalla">
+  <p class="para">Para</p>
+  <h1 class="titulo-mano">Sonia</h1>
+  <svg class="rama" viewBox="0 0 180 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M2 24 C40 14, 80 30, 120 18 S165 10, 178 14"/>
+    <path d="M38 19 q4 -10 13 -11 q-3 9 -13 11z" fill="currentColor" fill-opacity=".25"/>
+    <path d="M78 23 q6 8 15 7 q-5 -8 -15 -7z" fill="currentColor" fill-opacity=".25"/>
+    <path d="M122 18 q3 -10 12 -12 q-2 9 -12 12z" fill="currentColor" fill-opacity=".25"/>
+  </svg>
+
+  <div id="cuenta">
+    <div class="reloj" role="timer" aria-live="off" aria-label="Tiempo que falta">
+      <div class="bloque"><span class="num" id="hh">--</span><span class="etq">horas</span></div>
+      <span class="sep">:</span>
+      <div class="bloque"><span class="num" id="mm">--</span><span class="etq">minutos</span></div>
+      <span class="sep">:</span>
+      <div class="bloque"><span class="num" id="ss">--</span><span class="etq">segundos</span></div>
+    </div>
+    <p class="cuando">Hoy, 11 de diciembre, a las 8 de la noche.</p>
+  </div>
+
+  <div id="listo" class="listo" hidden>
+    <p class="listo-titulo">Sonia, ya llegó el momento. Tu familia te escribió esto.</p>
+    <button id="abrir" class="boton" type="button">Abrir mi regalo</button>
+  </div>
+
+  <div class="filete" aria-hidden="true"></div>
+  <p id="frase" class="frase"></p>
+</main>
+
+<section id="contingencia" class="pantalla" hidden>
+  <div class="tarjeta-papel">
+    <p>Tu familia está terminando de escribirte. Vuelve a abrir esto en un rato 💛</p>
+    <button id="volver-mirar" class="boton" type="button">Volver a mirar</button>
+  </div>
+</section>
+
+<section id="historias" class="historias" hidden aria-label="Mensajes de tu familia">
+  <div class="barras" id="barras"></div>
+  <div id="pila"></div>
+  <div class="zona izq" id="zona-izq" aria-hidden="true"></div>
+  <div class="zona der" id="zona-der" aria-hidden="true"></div>
+</section>
+
+<section id="mosaico" class="mosaico" hidden></section>
+
+<section id="regalo" class="regalo" hidden aria-label="Un regalo para ti">
+  <p class="regalo-pista" id="regalo-pista">Falta algo más… Tócalo para abrirlo</p>
+  <button type="button" class="caja-btn" id="caja-btn" aria-label="Tocar el regalo">
+    <span class="brillo" aria-hidden="true"></span>
+    <svg class="caja etapa-0" id="caja" viewBox="0 0 240 250" aria-hidden="true">
+      <!-- caja de cartón por dentro (se ve cuando se rompe el papel) -->
+      <rect class="carton" x="30" y="95" width="180" height="145" fill="#D8C3A0"/>
+      <path d="M30 95 h180" stroke="#B89B72" stroke-width="2"/>
+      <!-- papel de regalo: tres pedazos que se van rasgando -->
+      <g class="papel-regalo">
+        <polygon class="pedazo p1" points="30,95 105,95 92,150 112,190 88,240 30,240" fill="var(--tierra)"/>
+        <polygon class="pedazo p2" points="105,95 165,95 150,140 168,185 140,240 88,240 112,190 92,150" fill="#A85B35"/>
+        <polygon class="pedazo p3" points="165,95 210,95 210,240 140,240 168,185 150,140" fill="var(--tierra)"/>
+        <g class="motas" fill="var(--papel)" opacity=".55">
+          <circle cx="52" cy="120" r="3"/><circle cx="78" cy="170" r="3"/><circle cx="50" cy="214" r="3"/>
+          <circle cx="128" cy="118" r="3"/><circle cx="118" cy="214" r="3"/><circle cx="186" cy="128" r="3"/>
+          <circle cx="192" cy="200" r="3"/><circle cx="160" cy="222" r="3"/>
+        </g>
+      </g>
+      <!-- cinta vertical del cuerpo -->
+      <rect class="cinta-v" x="111" y="95" width="18" height="145" fill="var(--dorado)"/>
+      <!-- tapa -->
+      <g class="tapa">
+        <rect x="20" y="66" width="200" height="34" rx="3" fill="#B15F37"/>
+        <rect x="20" y="96" width="200" height="4" fill="#8E4826" opacity=".5"/>
+        <rect class="cinta-t" x="111" y="66" width="18" height="34" fill="var(--dorado)"/>
+        <!-- lazo -->
+        <g class="lazo">
+          <path class="oreja oi" d="M120 66 C96 30, 62 40, 78 62 C86 72, 106 70, 120 66 Z" fill="var(--dorado)" stroke="#A8862F" stroke-width="1.5"/>
+          <path class="oreja od" d="M120 66 C144 30, 178 40, 162 62 C154 72, 134 70, 120 66 Z" fill="var(--dorado)" stroke="#A8862F" stroke-width="1.5"/>
+          <path class="cola ci" d="M116 68 C106 84, 98 92, 90 104 L100 106 C106 94, 114 84, 120 70 Z" fill="#B8923C"/>
+          <path class="cola cd" d="M124 68 C134 84, 142 92, 150 104 L140 106 C134 94, 126 84, 120 70 Z" fill="#B8923C"/>
+          <ellipse class="nudo" cx="120" cy="66" rx="10" ry="8" fill="#B8923C"/>
+        </g>
+      </g>
+    </svg>
+  </button>
+  <div class="puntos" id="puntos" aria-hidden="true"></div>
+  <p class="regalo-sr" id="regalo-estado" aria-live="polite"></p>
+
+  <div class="vale" id="vale" hidden>
+    <div class="vale-papel">
+      <p class="vale-titulo">Un regalo para ti</p>
+      <div class="filete" aria-hidden="true"></div>
+      <p class="vale-texto" id="vale-texto"></p>
+      <p class="firma" id="vale-firma"></p>
+    </div>
+    <div class="acciones">
+      <button type="button" class="boton" id="ver-de-nuevo-regalo">Ver de nuevo</button>
+      <button type="button" class="boton boton-sec" id="compartir-regalo">Compartir</button>
+      <button type="button" class="boton boton-sec" id="volver-album">Volver al álbum</button>
+    </div>
+  </div>
+</section>
+
+<div id="hoja" class="hoja" hidden role="dialog" aria-label="Compartir">
+  <p class="hoja-titulo">¿Qué quieres compartir?</p>
+  <button type="button" class="boton" id="hoja-imagen">Compartir collage</button>
+  <button type="button" class="boton boton-sec" id="hoja-tarjetas">Compartir tarjetas</button>
+  <button type="button" class="boton boton-sec" id="hoja-gif" hidden>Compartir animación (GIF)</button>
+  <button type="button" class="boton boton-sec" id="hoja-cerrar">Cerrar</button>
+</div>
+
+<div id="sonido" class="sonido" hidden>
+  <button id="btn-sonido" class="boton" type="button">Silenciar</button>
+  <label for="volumen">Volumen</label>
+  <input id="volumen" type="range" min="0" max="0.6" step="0.05" value="0.25">
+</div>
+<audio id="cancion" loop preload="none"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/comun.js"></script>
+<script src="/sonia.js"></script>
+</body>
+</html>

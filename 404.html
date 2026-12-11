@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una sorpresa para Sonia</title>
+<meta name="description" content="Ayúdanos con la sorpresa: déjale a Sonia un mensaje y una foto.">
+<meta property="og:title" content="Una sorpresa para Sonia">
+<meta property="og:description" content="Ayúdanos con la sorpresa: déjale a Sonia un mensaje y una foto. No le cuentes nada.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EFE3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="pantalla form-pantalla" id="app">
+  <p class="intro-form" id="abriendo">Abriendo tu enlace…</p>
+
+  <!-- Enlace que no existe o página desconocida -->
+  <section id="v-perdido" hidden>
+    <h1 class="hola">Uy</h1>
+    <p class="intro-form" id="perdido-texto">Esta página no existe.</p>
+    <p class="complice">Si te mandaron un enlace para la sorpresa de Sonia, revisa que esté completo o pídele a Esteban el tuyo.</p>
+    <div class="acciones"><a class="boton boton-sec" href="/">Ir al inicio</a></div>
+  </section>
+
+  <!-- Enlace ya usado -->
+  <section id="v-usado" class="centro" hidden>
+    <h1 class="hola">Gracias</h1>
+    <p class="gracias">Ya enviaste tu mensaje, gracias 💛</p>
+    <p class="complice" style="margin-top:16px">Sonia lo verá hoy a las 8 de la noche. No le cuentes nada.</p>
+  </section>
+
+  <!-- Formulario -->
+  <section id="v-form" hidden>
+    <h1 class="hola" id="hola">Hola</h1>
+    <p class="intro-form">Estamos preparando una sorpresa para Sonia. Déjale un mensaje y una foto.</p>
+    <p class="complice">Ella lo verá hoy a las 8 de la noche, junto con los de toda la familia. Shhh, no le cuentes nada.</p>
+    <form id="form" novalidate>
+      <div class="campo">
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" name="nombre" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required>
+        <p class="aviso" id="aviso-nombre" hidden></p>
+      </div>
+      <div class="campo">
+        <label for="mensaje">Tu mensaje para Sonia</label>
+        <textarea id="mensaje" name="mensaje" maxlength="500" required placeholder="Escríbele como si fuera una carta…"></textarea>
+        <div class="contador"><span id="cuenta-car">0</span> / 500</div>
+        <p class="aviso" id="aviso-mensaje" hidden></p>
+      </div>
+      <div class="campo">
+        <span class="lbl">Una foto (si quieres)</span>
+        <input id="foto" type="file" accept="image/*" hidden>
+        <button type="button" class="boton boton-sec elegir-foto" id="btn-foto">Elegir una foto</button>
+        <div class="mini" id="mini" hidden>
+          <div class="foto-impresa" style="--giro:-1.5deg"><div class="marco"><img id="mini-img" alt="Tu foto"></div></div>
+          <button type="button" class="enlace" id="quitar-foto" style="background:none;border:0;min-height:48px;cursor:pointer;font-size:18px">Quitar foto</button>
+        </div>
+        <p class="ayuda" id="ayuda-foto">Una foto con ella o un recuerdo juntos.</p>
+        <p class="aviso" id="aviso-foto" hidden></p>
+      </div>
+      <div class="acciones">
+        <button type="submit" class="boton" id="btn-ver">Ver cómo queda</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Vista previa -->
+  <section id="v-previa" hidden>
+    <p class="previa-titulo">Así lo verá Sonia:</p>
+    <div class="previa" id="previa"></div>
+    <p class="aviso" id="aviso-envio" hidden></p>
+    <div class="acciones">
+      <button type="button" class="boton" id="btn-enviar">Enviar mi mensaje</button>
+      <button type="button" class="boton boton-sec" id="btn-cambiar">Cambiar algo</button>
+    </div>
+  </section>
+
+  <!-- Listo -->
+  <section id="v-listo" class="centro" hidden>
+    <h1 class="hola">¡Listo!</h1>
+    <p class="gracias">Listo, gracias. No le cuentes nada a Sonia 🤫</p>
+    <p class="complice" style="margin-top:16px">Hoy a las 8 de la noche le llega tu mensaje junto con los de toda la familia.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/comun.js"></script>
+<script src="/mensaje.js"></script>
+</body>
+</html>
