@@ -9,6 +9,8 @@ window.CUMPLE = {
   CUMPLEANERA: "Sonia",
   // Canción de fondo: sube cancion.mp3 a la raíz del repo. Si no existe, la app sigue en silencio.
   CANCION: "/cancion.mp3",
+  // Música suave de la página de espera (antes de las 8). Suena solo si se toca "♪ Escuchar".
+  CANCION_ESPERA: "",
   // Frase que cierra el mosaico final (puedes cambiarla)
   // Regalo final (pantalla después del mosaico: 10 toques para abrirlo)
   REGALO: {

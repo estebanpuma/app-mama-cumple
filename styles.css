@@ -61,6 +61,18 @@ button, input, textarea { font: inherit; color: inherit; }
 .reloj .num { font-size: 64px; font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
 .reloj .sep { font-size: 52px; line-height: 1.1; color: var(--dorado); }
 .reloj .etq { font-family: var(--sans); font-size: 16px; color: var(--tinta-suave); }
+/* Botón discreto de música en la página de espera */
+.escuchar {
+  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+  min-height: 56px; min-width: 150px; padding: 0 22px; margin: 0 0 18px;
+  background: transparent; color: var(--tinta-suave);
+  border: 1.5px solid rgba(201,162,74,.85); border-radius: 999px;
+  font-family: var(--sans); font-size: 18px; font-weight: 700; cursor: pointer;
+  transition: background-color .3s ease, color .3s ease;
+}
+.escuchar[aria-pressed="true"] { background: var(--papel-2); color: var(--tinta); }
+.escuchar:active { transform: translateY(1px); }
+.escuchar:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
 .filete { height: 1px; background: var(--dorado); width: 100%; margin: 22px 0; transform-origin: left; }
 .cuando { font-size: 17px; color: var(--tinta-suave); margin: 0 0 18px; }
 .frase { font-family: var(--serif); font-size: 23px; line-height: 1.5; margin: 0; max-width: 34ch; }
@@ -119,17 +131,36 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .foto-impresa .marco { overflow: hidden; width: 100%; height: 100%; }
 .historia .foto-impresa { width: min(86vw, 420px); height: 46vh; height: 46dvh; }
-.historia.largo .foto-impresa { height: 30vh; height: 30dvh; }
+.historia.largo .foto-impresa { height: 18vh; height: 18dvh; }
+.historia.largo .foto-impresa { width: min(64vw, 300px); }
+/* pantallas bajas (celulares pequeños): la foto de los mensajes largos se achica un poco más */
+@media (max-height: 720px) {
+  .historia.largo .foto-impresa { height: 22vh; height: 22dvh; }
+  .historia.largo .texto { margin-top: 16px; }
+  .historia:not(.largo) .foto-impresa { height: 35vh; height: 35dvh; }
+}
 .foto-impresa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .historia.activa .foto-impresa img { animation: kenburns var(--dur, 9s) linear forwards; }
 .historias.pausa .historia.activa .foto-impresa img { animation-play-state: paused; }
+/* la historia activa queda por encima de las zonas de toque, para que el texto pueda recibir el deslizamiento */
+.historia.activa { z-index: 4; }
+.historia.activa { pointer-events: auto; }
 @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.06); } }
 .sin-foto {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   background: var(--papel-2); color: var(--tierra);
   font-family: var(--letra-mano); font-size: 140px; font-weight: 700;
 }
-.texto { width: 100%; max-width: 34ch; margin-top: 26px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.texto {
+  width: 100%; max-width: 34ch; margin-top: 26px; flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  position: relative; z-index: 4; touch-action: pan-y;
+}
+/* pista suave de que hay más texto abajo; desaparece al llegar al final */
+.texto.hay-mas {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), rgba(0,0,0,.15) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), rgba(0,0,0,.15) 100%);
+}
 .mensaje { font-family: var(--serif); font-size: 21px; line-height: 1.5; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .historia.largo .mensaje { font-size: 20px; }
 .firma { font-family: var(--letra-mano); font-size: 34px; color: var(--tinta-suave); text-align: right; margin: 10px 0 0; line-height: 1.1; }

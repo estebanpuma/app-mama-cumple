@@ -118,7 +118,10 @@
       const p = el.play();
       if (p && p.catch) p.catch(e => { this.fallo = true; console.info("La canción no suena", e && e.name); $("sonido").hidden = true; });
       this.listo = true;
-      this.aplicar(2);
+      // si sonaba la música de la espera, Las Mañanitas espera ~0.9 s en silencio a que aquella se apague
+      const esperaSonaba = Espera.sonando();
+      if (esperaSonaba) setTimeout(() => { if (!this.fallo) this.aplicar(2); }, 900);
+      else this.aplicar(2);
       this.pintaBoton();
       // el control aparece solo cuando la canción de verdad empezó a sonar
       el.addEventListener("playing", () => { if (!this.fallo) $("sonido").hidden = false; }, { once: true });
@@ -154,6 +157,92 @@
     Audio_.aplicar(0.2); Audio_.pintaBoton();
   });
   ["pointerdown", "pointerup", "click"].forEach(ev => $("sonido").addEventListener(ev, e => e.stopPropagation()));
+
+  /* ---------------- Música suave de la espera (solo antes de las 8, solo si se toca) ---------------- */
+  const Espera = {
+    el: $("musica-espera"), btn: $("escuchar"), vol: 0.2, ctx: null, gain: null, preparado: false, cerrado: false, iv: null, finT: null,
+    preparar() {
+      if (!C.CANCION_ESPERA || !this.el || !this.btn || revelado) return;
+      const b = this.btn;
+      // se comprueba que el archivo exista sin descargarlo (preload="none")
+      fetch(C.CANCION_ESPERA, { method: "HEAD" }).then(r => {
+        if (r.ok && !revelado && !this.cerrado) b.hidden = false;
+      }).catch(() => {});
+      this.el.addEventListener("error", () => this.quitar());
+    },
+    quitar() { this.pararFundido(); try { this.el.pause(); } catch (e) {} if (this.btn) this.btn.hidden = true; this.pinta(false); },
+    pinta(sonando) {
+      if (!this.btn) return;
+      this.btn.textContent = sonando ? "Silenciar" : "♪ Escuchar";
+      this.btn.setAttribute("aria-pressed", sonando ? "true" : "false");
+    },
+    // Volumen por Web Audio (en iPhone el volumen del <audio> no se puede cambiar); si no hay, usa el del elemento
+    conectar() {
+      if (this.preparado) { if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); return; }
+      this.preparado = true;
+      this.el.src = C.CANCION_ESPERA;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          this.ctx = new AC();
+          const src = this.ctx.createMediaElementSource(this.el);
+          this.gain = this.ctx.createGain();
+          this.gain.gain.value = 0;
+          src.connect(this.gain).connect(this.ctx.destination);
+          if (this.ctx.state === "suspended") this.ctx.resume();
+        } else this.el.volume = 0;
+      } catch (e) { this.gain = null; try { this.el.volume = 0; } catch (er) {} }
+    },
+    nivel() { return this.gain ? this.gain.gain.value : this.el.volume; },
+    pararFundido() {
+      clearInterval(this.iv); this.iv = null;
+      if (this.gain && this.ctx) { const g = this.gain.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); }
+    },
+    fundir(destino, segundos, alTerminar) {
+      this.pararFundido();
+      if (this.gain && this.ctx) {
+        const g = this.gain.gain, t = this.ctx.currentTime;
+        g.linearRampToValueAtTime(destino, t + segundos);
+        this.finT = setTimeout(() => { if (alTerminar) alTerminar(); }, segundos * 1000);
+        return;
+      }
+      const el = this.el, inicio = el.volume, pasos = Math.max(1, Math.round(segundos * 20));
+      let k = 0;
+      this.iv = setInterval(() => {
+        k++;
+        try { el.volume = Math.max(0, Math.min(1, inicio + (destino - inicio) * k / pasos)); } catch (e) {}
+        if (k >= pasos) { this.pararFundido(); if (alTerminar) alTerminar(); }
+      }, 50);
+    },
+    alternar() {
+      if (this.cerrado) return;
+      const el = this.el;
+      if (!el.paused) { // segundo toque: pausa
+        this.pararFundido(); clearTimeout(this.finT);
+        try { el.pause(); } catch (e) {}
+        this.pinta(false);
+        return;
+      }
+      this.conectar(); // dentro del toque: los celulares lo permiten
+      const p = el.play();
+      if (p && p.catch) p.catch(() => { this.pinta(false); });
+      this.pinta(true);
+      this.fundir(this.vol, 1.5);
+    },
+    sonando() { return !!(this.el && this.preparado && !this.el.paused); },
+    // Al tocar "Abrir mi regalo": baja en ~0.8 s y se detiene, para no pisar Las Mañanitas
+    cerrar() {
+      this.cerrado = true;
+      if (this.btn) this.btn.hidden = true;
+      const el = this.el;
+      if (!this.sonando()) { this.pararFundido(); return; }
+      clearTimeout(this.finT);
+      this.fundir(0, 0.8, () => { try { el.pause(); } catch (e) {} });
+      setTimeout(() => { try { el.pause(); } catch (e) {} }, 1000); // por si el fundido no corre
+    }
+  };
+  if (Espera.btn) Espera.btn.addEventListener("click", () => Espera.alternar());
+  Espera.preparar();
 
   /* ---------------- Datos ---------------- */
   function svgDemo(fondo, cielo, texto) {
@@ -226,7 +315,7 @@
           d.innerHTML = `<div class="portada-foto"><img src="/portada.webp" alt="Sonia soplando la vela de su pastelito" onerror="this.parentNode.remove()"></div><h2 class="feliz">Feliz cumpleaños,<br>${U.esc(C.CUMPLEANERA)}</h2>
             <p class="sub">Tu familia te escribió esto.</p>${document.querySelector(".rama").outerHTML}`;
         } else {
-          const m = it.m, largo = (m.mensaje || "").length > 260;
+          const m = it.m, largo = (m.mensaje || "").length > 150;
           if (largo) d.classList.add("largo");
           d.style.setProperty("--dur", (it.dur / 1000) + "s");
           const foto = m.foto_url
@@ -251,6 +340,7 @@
       const el = this.items[i].el;
       void el.offsetWidth; // reinicia el acercamiento lento de la foto
       el.classList.add("activa");
+      const tx = el.querySelector(".texto"); if (tx) { tx.scrollTop = 0; revisarDesborde(tx, true); }
       this.transcurrido = 0; this.inicio = performance.now();
     },
     bucle(t) {
@@ -278,6 +368,61 @@
       if (this.alTerminar) this.alTerminar();
     }
   };
+  // mensajes que no caben: el bloque de texto y firma se desliza hacia abajo dentro de la historia
+  function revisarDesborde(tx, programar) {
+    if (!tx) return;
+    const falta = tx.scrollHeight - tx.clientHeight - tx.scrollTop > 4;
+    tx.classList.toggle("hay-mas", falta);
+    if (programar) { setTimeout(() => revisarDesborde(tx), 400); setTimeout(() => revisarDesborde(tx), 1100); }
+  }
+  (function scrollTexto() {
+    const pila = $("pila");
+    const activaTx = () => document.querySelector("#pila .historia.activa .texto");
+    pila.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("texto")) revisarDesborde(e.target); }, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => revisarDesborde(activaTx()));
+    window.addEventListener("resize", () => revisarDesborde(activaTx()));
+    let x0 = 0, y0 = 0, movido = false, tocando = false, st0 = 0, tAbajo = 0, holdT = null, sostenido = false, enTexto = false, finT = null;
+    pila.addEventListener("pointerdown", e => {
+      if (tocando) return;
+      tocando = true; enTexto = !!(e.target.closest && e.target.closest(".texto"));
+      x0 = e.clientX; y0 = e.clientY; movido = false; sostenido = false; tAbajo = Date.now();
+      const tx = activaTx(); st0 = tx ? tx.scrollTop : 0;
+      clearTimeout(finT);
+      clearTimeout(holdT); holdT = setTimeout(() => { sostenido = true; Historias.pausar(); }, 260); // mantener pausa, como en los lados
+    });
+    pila.addEventListener("pointermove", e => {
+      if (!tocando) return;
+      if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) { movido = true; clearTimeout(holdT); }
+    });
+    const terminarToque = () => {
+      clearTimeout(holdT);
+      if (sostenido) { sostenido = false; Historias.seguir(); }
+    };
+    pila.addEventListener("pointerup", e => {
+      if (!tocando) return; tocando = false;
+      terminarToque();
+      const tx = activaTx();
+      const deslizo = movido || (tx && Math.abs(tx.scrollTop - st0) > 2);
+      if (deslizo) return; // deslizar no cuenta como toque
+      if (Date.now() - tAbajo > 900) return; // mantener presionado solo pausa
+      Historias.mostrar(Historias.idx + (e.clientX < window.innerWidth * 0.33 ? -1 : 1));
+    });
+    // el celular toma el gesto para desplazar el texto: no es un toque; se reanuda al levantar el dedo
+    pila.addEventListener("pointercancel", () => {
+      if (!tocando) return; tocando = false;
+      clearTimeout(holdT); sostenido = false;
+      Historias.pausar();
+    });
+    const dedoArriba = () => {
+      if (tocando) return;
+      clearTimeout(finT);
+      // deja terminar el desplazamiento con inercia antes de seguir contando
+      finT = setTimeout(() => { if (!tocando) Historias.seguir(); revisarDesborde(activaTx()); }, 900);
+    };
+    ["touchend", "touchcancel"].forEach(t => pila.addEventListener(t, dedoArriba, { passive: true }));
+    pila.addEventListener("wheel", () => { Historias.pausar(); dedoArriba(); }, { passive: true });
+  })();
+
   // toques: derecha avanza, izquierda retrocede, mantener pausa
   (function gestos() {
     let t0 = 0, holdT = null, sostenido = false;
@@ -565,13 +710,14 @@
     Compartir.resultado = await Compartir.compartirArchivo(await r.blob(), "feliz-cumple-sonia.gif", "image/gif");
   }));
   $("hoja-cerrar").addEventListener("click", () => { $("hoja").hidden = true; });
-  window.__cumple = { Compartir, Regalo }; // para pruebas
+  window.__cumple = { Compartir, Regalo, Espera }; // para pruebas
 
   /* ---------------- Abrir el regalo ---------------- */
   let abriendo = false;
   $("abrir").addEventListener("click", async () => {
     if (abriendo) return; abriendo = true;
     const btn = $("abrir"); btn.disabled = true; btn.textContent = "Abriendo…";
+    Espera.cerrar();
     // la canción arranca dentro de este toque (los celulares no dejan que suene sola)
     Audio_.arrancar();
     const mensajes = await traerMensajes();

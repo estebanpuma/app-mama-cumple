@@ -36,6 +36,7 @@
       <div class="bloque"><span class="num" id="ss">--</span><span class="etq">segundos</span></div>
     </div>
     <p class="cuando">Hoy, 11 de diciembre, a las 8 de la noche.</p>
+    <button id="escuchar" class="escuchar" type="button" aria-pressed="false" hidden>♪ Escuchar</button>
   </div>
 
   <div id="listo" class="listo" hidden>
@@ -132,6 +133,7 @@
   <input id="volumen" type="range" min="0" max="0.6" step="0.05" value="0.25">
 </div>
 <audio id="cancion" loop preload="none"></audio>
+<audio id="musica-espera" loop preload="none"></audio>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js"></script>
