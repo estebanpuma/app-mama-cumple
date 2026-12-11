@@ -340,6 +340,7 @@
       const el = this.items[i].el;
       void el.offsetWidth; // reinicia el acercamiento lento de la foto
       el.classList.add("activa");
+      ajustarFoto(el);
       const tx = el.querySelector(".texto"); if (tx) { tx.scrollTop = 0; revisarDesborde(tx, true); }
       this.transcurrido = 0; this.inicio = performance.now();
     },
@@ -368,6 +369,24 @@
       if (this.alTerminar) this.alTerminar();
     }
   };
+  // mensajes largos: la foto crece hasta el tamaño normal si sobra espacio, y solo se achica (hasta el mínimo) si el texto no entra
+  function ajustarFoto(h) {
+    if (!h || !h.classList.contains("largo")) return;
+    const foto = h.querySelector(".foto-impresa"), tx = h.querySelector(".texto");
+    if (!foto || !tx || !h.clientHeight) return;
+    foto.style.height = ""; foto.style.width = "";
+    const cs = getComputedStyle(foto), maxH = parseFloat(cs.maxHeight), minH = parseFloat(cs.minHeight);
+    if (!(maxH > minH)) return;
+    const hs = getComputedStyle(h);
+    const libre = h.clientHeight - parseFloat(hs.paddingTop) - parseFloat(hs.paddingBottom)
+      - parseFloat(getComputedStyle(tx).marginTop) - 6; // 6 px: el giro de la foto impresa sobresale un poco
+    const alto = Math.max(minH, Math.min(maxH, libre - tx.scrollHeight));
+    const vw = window.innerWidth;
+    const anchoMax = Math.min(vw * 0.86, 420), anchoMin = Math.min(vw * 0.64, 300);
+    foto.style.height = alto + "px";
+    foto.style.width = Math.round(anchoMin + (anchoMax - anchoMin) * (alto - minH) / (maxH - minH)) + "px";
+  }
+  function ajustarFotos() { document.querySelectorAll("#pila .historia.largo").forEach(ajustarFoto); }
   // mensajes que no caben: el bloque de texto y firma se desliza hacia abajo dentro de la historia
   function revisarDesborde(tx, programar) {
     if (!tx) return;
@@ -379,8 +398,8 @@
     const pila = $("pila");
     const activaTx = () => document.querySelector("#pila .historia.activa .texto");
     pila.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("texto")) revisarDesborde(e.target); }, true);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => revisarDesborde(activaTx()));
-    window.addEventListener("resize", () => revisarDesborde(activaTx()));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustarFotos(); revisarDesborde(activaTx()); });
+    window.addEventListener("resize", () => { ajustarFotos(); revisarDesborde(activaTx()); });
     let x0 = 0, y0 = 0, movido = false, tocando = false, st0 = 0, tAbajo = 0, holdT = null, sostenido = false, enTexto = false, finT = null;
     pila.addEventListener("pointerdown", e => {
       if (tocando) return;

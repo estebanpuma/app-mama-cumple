@@ -151,6 +151,12 @@ button, input, textarea { font: inherit; color: inherit; }
   background: var(--papel-2); color: var(--tierra);
   font-family: var(--letra-mano); font-size: 140px; font-weight: 700;
 }
+/* mensajes largos: la foto toma el espacio que deja libre el texto y la firma (lo ajusta ajustarFoto en sonia.js) */
+.historia.largo .foto-impresa { max-height: 46vh; max-height: 46dvh; min-height: 18vh; min-height: 18dvh; }
+@media (max-height: 720px) {
+  .historia.largo .foto-impresa { max-height: 35vh; max-height: 35dvh; min-height: 22vh; min-height: 22dvh; }
+}
+.historia.largo .texto { flex: 0 1 auto; }
 .texto {
   width: 100%; max-width: 34ch; margin-top: 26px; flex: 1 1 auto; min-height: 0;
   overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -344,3 +350,7 @@ button, input, textarea { font: inherit; color: inherit; }
   .reloj .bloque { min-width: 74px; }
   .titulo-mano { font-size: 56px; }
 }
+
+/* Vista previa del formulario: botón de enviar siempre visible abajo */
+#v-previa .acciones { position: sticky; bottom: 0; z-index: 5; margin-top: 18px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(246,239,227,0), var(--papel) 18px); }
+#v-previa .previa .foto-impresa { height: min(300px, 32dvh); }
